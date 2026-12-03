@@ -1,0 +1,48 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": false,
+
+    "boats": {
+      ".indexOn": ["updatedAt"],
+      "$boatId": {
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['name', 'lat', 'lng', 'updatedAt'])",
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64" },
+        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+        "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+        "speed": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+        "course": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 360" },
+        "status": { ".validate": "newData.isString()" },
+        "etaMin": { ".validate": "newData.isNumber() || !newData.exists()" },
+        "distToEdgeNm": { ".validate": "newData.isNumber() || !newData.exists()" },
+        "advice": {
+          "course": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 360" },
+          "turn": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" }
+        },
+        "updatedAt": { ".validate": "newData.isNumber()" }
+      }
+    },
+
+    "boundary": {
+      ".write": "auth != null",
+      "$idx": {
+        ".validate": "newData.hasChildren(['lat', 'lng'])",
+        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+        "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" }
+      }
+    },
+
+    "alerts": {
+      ".indexOn": ["createdAt"],
+      "$pushId": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['kind', 'boatId', 'boatName', 'createdAt'])",
+        "kind": { ".validate": "newData.val() === 'warning' || newData.val() === 'crossed'" },
+        "boatId": { ".validate": "newData.isString()" },
+        "boatName": { ".validate": "newData.isString()" },
+        "createdAt": { ".validate": "newData.isNumber()" }
+      }
+    }
+  }
+}
