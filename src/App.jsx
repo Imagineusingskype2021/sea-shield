@@ -184,6 +184,7 @@ export default function App() {
   const leave = () => { setSharing(false); localStorage.removeItem("seashield.me"); setMe(null); };
 
   const list = Object.entries(boats).filter(([, b]) => typeof b.lat === "number").map(([id, b]) => ({ id, ...b }));
+  const receiver = boats["seashield-usb-receiver"];
   const feed = [...alerts].reverse().filter((a) => !me || a.recipients?.[me.id] !== undefined).slice(0, 12);
 
   return (
@@ -219,6 +220,19 @@ export default function App() {
       <aside className="panel">
         <h1>SeaShield</h1>
         {error && <p className="error">{error}</p>}
+
+        <section>
+          <h2>USB transceiver</h2>
+          {receiver && Number.isFinite(receiver.lat) && Number.isFinite(receiver.lng) ? (
+            <>
+              <p>Coordinates: {receiver.lat.toFixed(6)}, {receiver.lng.toFixed(6)}</p>
+              <p>Speed: {(receiver.speedKmh ?? receiver.speed * 1.852).toFixed(1)} km/h</p>
+              <p>Distance to target: {Number.isFinite(receiver.targetDistanceM) ? Math.round(receiver.targetDistanceM) + " m" : "Awaiting reading"}</p>
+              <p>Last update: {new Date(receiver.updatedAt).toLocaleTimeString()}</p>
+              <button onClick={() => setTarget({lat: receiver.lat, lng: receiver.lng})}>Show on map</button>
+            </>
+          ) : <p className="muted">Waiting for a receiver GPS fix.</p>}
+        </section>
 
         <section>
           <h2>Your boat</h2>
